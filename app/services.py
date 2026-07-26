@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
@@ -188,7 +189,10 @@ class SmartHomeModelService:
         for name in names:
             candidate = self.artifacts_dir / name
             if candidate.exists():
-                return joblib.load(candidate)
+                try:
+                    return joblib.load(candidate)
+                except Exception as exc:  # pragma: no cover - defensive runtime fallback
+                    warnings.warn(f"Could not load model artifact {candidate.name}: {exc}")
         return None
 
     def _load_feature_columns(self, *names: str, default: list[str]) -> list[str]:
@@ -198,9 +202,16 @@ class SmartHomeModelService:
                 if candidate.suffix == ".json":
                     import json
 
-                    return list(json.loads(candidate.read_text(encoding="utf-8")))
-                loaded = joblib.load(candidate)
-                return list(loaded)
+                    try:
+                        return list(json.loads(candidate.read_text(encoding="utf-8")))
+                    except Exception as exc:  # pragma: no cover - defensive fallback
+                        warnings.warn(f"Could not load feature columns {candidate.name}: {exc}")
+                        continue
+                try:
+                    loaded = joblib.load(candidate)
+                    return list(loaded)
+                except Exception as exc:  # pragma: no cover - defensive fallback
+                    warnings.warn(f"Could not load feature columns {candidate.name}: {exc}")
         return default
 
     def _load_json(self, *names: str) -> dict[str, object]:
@@ -241,12 +252,12 @@ class SmartHomeModelService:
             or ("Persistence Baseline" if forecast_model is not None else "Persistence Baseline")
         )
 
-        if deployment_recommendation.lower().startswith("persistence"):
-            forecast_backend_name = "persistence"
-        elif forecast_model is not None:
-            forecast_backend_name = "notebook_artifact"
-        else:
+        if forecast_model is None:
             forecast_backend_name = "fallback_persistence"
+        elif deployment_recommendation.lower().startswith("persistence"):
+            forecast_backend_name = "persistence"
+        else:
+            forecast_backend_name = "notebook_artifact"
 
         return LoadedArtifacts(
             forecast_model=forecast_model,
