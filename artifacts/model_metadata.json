@@ -1,0 +1,12 @@
+{
+    "model_name": "Random Forest Appliance Energy Predictor",
+    "model_version": "1.0",
+    "target": "Appliances",
+    "prediction_unit": "Wh",
+    "forecast_horizon": "10 minutes",
+    "number_of_features": 31,
+    "historical_features_required": true,
+    "best_overall_method": "Persistence Baseline",
+    "best_trained_ml_model": "Random Forest",
+    "random_state": 42
+}

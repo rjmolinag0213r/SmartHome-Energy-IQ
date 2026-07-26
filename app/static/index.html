@@ -1,0 +1,1253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="SmartHome Energy IQ — Monitor, forecast, and optimize your household energy consumption with AI." />
+    <title>SmartHome Energy IQ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme:dark;
+        --bg-deep:#030a07;--bg:#07110d;--panel:rgba(10,22,17,0.82);
+        --border:rgba(132,204,22,0.12);--border-hover:rgba(132,204,22,0.3);
+        --text:#eaf5ee;--text-sec:#c4d9cc;--muted:#7a9b8a;
+        --accent:#84cc16;--accent-light:#a3e635;--accent-glow:rgba(132,204,22,0.4);
+        --accent-2:#22c55e;--cyan:#06b6d4;--warning:#f59e0b;--danger:#f43f5e;--purple:#a855f7;--pink:#ec4899;
+        --radius:20px;--radius-sm:14px;--radius-xs:10px;
+        --shadow:0 8px 32px rgba(0,0,0,0.3);--tr:0.3s cubic-bezier(0.4,0,0.2,1);
+      }
+      *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+      html{scroll-behavior:smooth}
+      body{font-family:'Inter',ui-sans-serif,system-ui,sans-serif;color:var(--text);background:var(--bg-deep);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+      .bg-fx{position:fixed;inset:0;z-index:0;pointer-events:none;
+        background:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(132,204,22,0.10),transparent 70%),
+        radial-gradient(ellipse 60% 40% at 85% 15%,rgba(6,182,212,0.05),transparent 60%),
+        radial-gradient(ellipse 50% 60% at 10% 90%,rgba(34,197,94,0.04),transparent 60%)}
+      .bg-fx::before{content:'';position:absolute;inset:0;
+        background-image:linear-gradient(rgba(132,204,22,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(132,204,22,0.025) 1px,transparent 1px);
+        background-size:64px 64px;mask-image:radial-gradient(ellipse 70% 50% at 50% 30%,black 20%,transparent 70%);animation:gp 8s ease-in-out infinite}
+      @keyframes gp{0%,100%{opacity:.4}50%{opacity:1}}
+      .orb{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+      .orb-1{width:400px;height:400px;background:rgba(132,204,22,0.07);top:-100px;left:-100px;animation:o1 20s ease-in-out infinite}
+      .orb-2{width:280px;height:280px;background:rgba(6,182,212,0.05);top:45%;right:-60px;animation:o2 25s ease-in-out infinite}
+      @keyframes o1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,80px) scale(1.1)}}
+      @keyframes o2{0%,100%{transform:translate(0,0)}50%{transform:translate(-50px,-70px) scale(1.12)}}
+
+      .app{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:18px 20px 60px}
+
+      /* NAV */
+      .nav{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);backdrop-filter:blur(20px);margin-bottom:18px;animation:sd .5s ease-out}
+      @keyframes sd{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+      .nav-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1rem}
+      .nav-logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 20px var(--accent-glow);animation:lp 3s ease-in-out infinite}
+      @keyframes lp{0%,100%{box-shadow:0 0 18px var(--accent-glow)}50%{box-shadow:0 0 28px var(--accent-glow),0 0 50px rgba(132,204,22,0.1)}}
+      .nav-tabs{display:flex;gap:3px}
+      .nav-tab{padding:7px 15px;border-radius:var(--radius-xs);color:var(--muted);font-size:.82rem;font-weight:600;cursor:pointer;border:none;background:transparent;transition:var(--tr);display:flex;align-items:center;gap:6px}
+      .nav-tab:hover{color:var(--text);background:rgba(132,204,22,0.06)}
+      .nav-tab.active{color:var(--accent-light);background:rgba(132,204,22,0.1)}
+      .nav-clock{font-size:.78rem;color:var(--muted);font-family:'JetBrains Mono',monospace}
+
+      .nav-badge{padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;background:var(--danger);color:#fff;animation:dp 1s ease-in-out infinite}
+
+      /* CARDS */
+      .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);backdrop-filter:blur(20px);box-shadow:var(--shadow);transition:var(--tr);overflow:hidden;position:relative}
+      .card:hover{border-color:rgba(132,204,22,0.18)}
+      @keyframes fu{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+      /* SECTIONS */
+      .sec{display:none;animation:fu .4s ease-out}
+      .sec.active{display:block}
+
+      /* HELPERS */
+      .mono{font-family:'JetBrains Mono',monospace}
+      .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+      .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+      .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:var(--radius-sm);font-family:'Inter',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;border:none;transition:var(--tr);white-space:nowrap}
+      .btn-p{color:#050d08;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 4px 16px rgba(132,204,22,0.25)}
+      .btn-p:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(132,204,22,0.35)}
+      .btn-s{color:var(--text);background:rgba(255,255,255,0.04);border:1px solid var(--border)}
+      .btn-s:hover{background:rgba(132,204,22,0.08);border-color:var(--border-hover)}
+      .btn-s.active{color:var(--accent-light);border-color:var(--accent);background:rgba(132,204,22,0.12)}
+      .btn-d{color:#fff;background:linear-gradient(135deg,#f43f5e,#e11d48);box-shadow:0 4px 16px rgba(244,63,94,0.3)}
+      .btn-d:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(244,63,94,0.45)}
+      .btn-g{color:#050d08;background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 4px 16px rgba(34,197,94,0.3)}
+      .btn-g:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(34,197,94,0.45)}
+      .sec-title{font-size:1.25rem;font-weight:900;margin-bottom:4px}
+      .sec-desc{color:var(--muted);font-size:.88rem;margin-bottom:18px;line-height:1.6}
+
+      /* ===== HOME ===== */
+      .hero{display:grid;grid-template-columns:1fr .55fr;gap:14px;margin-bottom:16px;animation:fu .6s ease-out .05s both}
+      .hero-main{padding:30px 28px}
+      .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:rgba(132,204,22,0.08);border:1px solid rgba(132,204,22,0.18);color:var(--accent-light);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
+      .dot-pulse{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:dp 2s ease-in-out infinite}
+      @keyframes dp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+      h1{font-size:clamp(1.7rem,3vw,2.7rem);font-weight:900;line-height:1.08;letter-spacing:-0.03em;margin-bottom:12px;background:linear-gradient(135deg,var(--text),var(--text-sec) 50%,var(--accent-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+      .lead{color:var(--muted);font-size:.9rem;line-height:1.7;max-width:50ch}
+
+      /* Live panel */
+      .live-panel{padding:20px;display:flex;flex-direction:column;gap:12px}
+      .live-header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.82rem;font-weight:700}
+      .live-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;animation:ldot 1s ease-in-out infinite}
+      @keyframes ldot{0%,100%{opacity:1}50%{opacity:.3}}
+      .live-total{text-align:center;padding:8px 0}
+      .live-total-val{font-size:2.8rem;font-weight:900;letter-spacing:-0.03em;color:var(--accent-light);transition:color .3s}
+      .live-total-lbl{font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+      .live-mini{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      .live-mini-item{padding:8px 10px;border-radius:var(--radius-xs);background:rgba(255,255,255,0.02);border:1px solid rgba(132,204,22,0.06);text-align:center}
+      .live-mini-lbl{font-size:.68rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+      .live-mini-val{font-size:.9rem;font-weight:800;margin-top:1px}
+
+      /* Appliance cards */
+      .appliances-section{animation:fu .6s ease-out .15s both}
+      .appliances-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+      .appliances-header h2{font-size:1.05rem;font-weight:800}
+      .app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+      .app-card{padding:16px;cursor:pointer;position:relative;overflow:hidden}
+      .app-card:hover{transform:translateY(-3px);border-color:var(--border-hover)}
+      .app-card-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+      .app-card-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+      .app-card-name{font-size:.88rem;font-weight:700}
+      .app-card-status{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+      .app-card-usage{margin-top:4px}
+      .app-card-val{font-size:1.2rem;font-weight:900;letter-spacing:-0.02em}
+      .app-card-bar{height:4px;border-radius:2px;background:rgba(255,255,255,0.05);margin-top:8px;overflow:hidden}
+      .app-card-bar-fill{height:100%;border-radius:2px;transition:width .8s ease-out}
+      .app-card-pct{position:absolute;top:10px;right:12px;font-size:.72rem;font-weight:700;color:var(--muted)}
+
+      /* Donut */
+      .breakdown-section{animation:fu .6s ease-out .2s both}
+      .breakdown-card{padding:22px}
+      .breakdown-grid{display:grid;grid-template-columns:.45fr .55fr;gap:20px;align-items:center}
+      .donut-wrap{position:relative;width:200px;height:200px;margin:0 auto}
+      .donut-wrap canvas{width:100%!important;height:100%!important}
+      .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+      .donut-center-val{font-size:1.6rem;font-weight:900;letter-spacing:-0.02em}
+      .donut-center-lbl{font-size:.7rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+      .donut-legend{display:flex;flex-direction:column;gap:8px}
+      .donut-legend-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--radius-xs);transition:var(--tr);cursor:default}
+      .donut-legend-item:hover{background:rgba(255,255,255,0.03)}
+      .donut-legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+      .donut-legend-name{font-size:.84rem;font-weight:600;flex:1}
+      .donut-legend-val{font-size:.84rem;font-weight:800;color:var(--text)}
+      .donut-legend-pct{font-size:.72rem;color:var(--muted);width:38px;text-align:right}
+
+      /* Timeline chart */
+      .timeline-section{animation:fu .6s ease-out .25s both}
+      .timeline-card{padding:22px}
+      .timeline-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+      .timeline-head h2{font-size:1.05rem;font-weight:800}
+      .timeline-cost-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(234,179,8,0.1);border:1px solid rgba(234,179,8,0.2);color:#eab308;font-size:.78rem;font-weight:700}
+      .chart-legend{display:flex;gap:12px}
+      .leg-item{display:flex;align-items:center;gap:5px;font-size:.72rem;color:var(--muted)}
+      .leg-dot{width:8px;height:8px;border-radius:50%}
+      .chart-area{width:100%;height:180px;position:relative}
+      .chart-area canvas{width:100%!important;height:100%!important}
+
+      /* Environment strip */
+      .env-strip{animation:fu .6s ease-out .1s both;margin-bottom:16px}
+      .env-card{padding:14px;text-align:center}
+      .env-card:hover{transform:translateY(-2px)}
+      .env-icon{font-size:1.4rem;margin-bottom:4px}
+      .env-val{font-size:1.2rem;font-weight:900;letter-spacing:-0.02em}
+      .env-lbl{font-size:.72rem;color:var(--muted);margin-top:2px;font-weight:500}
+
+      /* ===== FORECAST STYLES ===== */
+      .fc-ctrl{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px;padding:16px 20px;border-radius:var(--radius-sm);background:rgba(255,255,255,0.015);border:1px solid var(--border)}
+      .fc-ctrl-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+      .fc-ctrl-lbl{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+
+      .fc-dash{display:flex;flex-direction:column;gap:16px}
+      .fc-kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+      .fc-kpi{padding:18px;border-radius:var(--radius-sm);background:rgba(255,255,255,0.02);border:1px solid var(--border);transition:var(--tr)}
+      .fc-kpi:hover{border-color:var(--border-hover);transform:translateY(-2px)}
+      .fc-kpi-lbl{font-size:.7rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+      .fc-kpi-val{font-size:1.35rem;font-weight:900;margin-top:4px}
+      .fc-kpi-sub{font-size:.75rem;color:var(--muted);margin-top:2px}
+
+      .fc-viz-card{padding:22px}
+      .fc-viz-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+      .fc-viz-head h3{font-size:1rem;font-weight:800}
+
+      .fc-app-projections{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+      .fc-app-item{padding:14px;border-radius:var(--radius-xs);background:rgba(255,255,255,0.02);border:1px solid var(--border);display:flex;align-items:center;gap:12px}
+      .fc-app-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+      .fc-app-name{font-size:.84rem;font-weight:700}
+      .fc-app-val{font-size:.95rem;font-weight:800;margin-top:2px}
+
+      .fc-insights{padding:18px;border-radius:var(--radius-sm);background:rgba(132,204,22,0.025);border:1px solid rgba(132,204,22,0.1)}
+      .fc-insights h3{font-size:.88rem;font-weight:700;color:var(--accent-light);margin-bottom:10px}
+      .fc-insight-item{display:flex;align-items:flex-start;gap:8px;font-size:.84rem;color:var(--text-sec);line-height:1.6;margin-bottom:6px}
+      .fc-insight-item:last-child{margin-bottom:0}
+
+      /* ===== METRIC-DRIVEN ANOMALY STYLES ===== */
+      .an-metrics-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+      .an-m-card{padding:18px;border-radius:var(--radius-sm);background:rgba(255,255,255,0.02);border:1px solid var(--border);transition:var(--tr)}
+      .an-m-card:hover{border-color:var(--border-hover);transform:translateY(-2px)}
+      .an-m-lbl{font-size:.7rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+      .an-m-val{font-size:1.4rem;font-weight:900;margin-top:4px}
+      .an-m-sub{font-size:.74rem;color:var(--muted);margin-top:2px;font-weight:500}
+
+      .an-comp-table{width:100%;border-collapse:collapse;margin-top:10px}
+      .an-comp-table th{text-align:left;padding:12px 14px;font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border)}
+      .an-comp-table td{padding:14px;font-size:.85rem;border-bottom:1px solid rgba(255,255,255,0.03)}
+      .an-comp-row:hover{background:rgba(255,255,255,0.02)}
+      .an-comp-row.anomalous{background:rgba(244,63,94,0.04)}
+      .an-comp-row.anomalous td{border-bottom-color:rgba(244,63,94,0.12)}
+      .an-status-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:800}
+
+      /* ===== WHAT-IF ===== */
+      .wi-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+      .wi-ctrl{padding:18px;border-radius:var(--radius-sm);background:rgba(255,255,255,0.02);border:1px solid var(--border);transition:var(--tr)}
+      .wi-ctrl:hover{border-color:rgba(132,204,22,0.2)}
+      .wi-ctrl-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+      .wi-ctrl-icon{font-size:1.2rem}
+      .wi-ctrl-title{font-weight:700;font-size:.88rem}
+      .wi-ctrl-desc{font-size:.75rem;color:var(--muted);margin-bottom:10px;line-height:1.5}
+      input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;background:rgba(132,204,22,0.1);outline:none}
+      input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));cursor:pointer;box-shadow:0 0 10px var(--accent-glow)}
+      .rng-labels{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);margin-top:4px}
+      .rng-cur{text-align:center;font-size:1rem;font-weight:800;margin-top:6px;color:var(--accent-light)}
+      .wi-results{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+      .wi-res{padding:16px;border-radius:var(--radius-sm);background:rgba(255,255,255,0.02);border:1px solid var(--border);text-align:center;transition:var(--tr)}
+      .wi-res:hover{border-color:var(--border-hover);transform:translateY(-2px)}
+      .wi-res-icon{font-size:1.3rem;margin-bottom:4px}
+      .wi-res-lbl{font-size:.68rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+      .wi-res-val{font-size:1.2rem;font-weight:900;margin-top:3px}
+      .wi-res-sub{font-size:.7rem;color:var(--muted);margin-top:2px}
+      .wi-compare{padding:20px;border-radius:var(--radius-sm);background:rgba(255,255,255,0.02);border:1px solid var(--border);margin-bottom:14px}
+      .wi-compare h3{font-size:.88rem;font-weight:700;margin-bottom:12px}
+      .wi-bar-grp{margin-bottom:12px}
+      .wi-bar-lbl{font-size:.75rem;color:var(--muted);margin-bottom:4px;display:flex;justify-content:space-between}
+      .wi-bar-track{height:8px;border-radius:4px;background:rgba(255,255,255,0.04);overflow:hidden}
+      .wi-bar-fill{height:100%;border-radius:4px;transition:width .8s ease-out}
+
+      .wi-tips{padding:20px;border-radius:var(--radius-sm);background:rgba(132,204,22,0.03);border:1px solid rgba(132,204,22,0.14)}
+      .wi-tips-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+      .wi-tips-title{font-size:.92rem;font-weight:800;color:var(--accent-light);display:flex;align-items:center;gap:8px}
+      .wi-tip-badge{padding:3px 8px;border-radius:999px;font-size:.7rem;font-weight:700;background:rgba(132,204,22,0.12);color:var(--accent-light);border:1px solid rgba(132,204,22,0.2)}
+      .wi-tip-card{padding:12px 14px;border-radius:var(--radius-xs);background:rgba(255,255,255,0.02);border:1px solid rgba(132,204,22,0.08);display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;transition:var(--tr)}
+      .wi-tip-card:last-child{margin-bottom:0}
+      .wi-tip-card:hover{background:rgba(132,204,22,0.04);border-color:rgba(132,204,22,0.2);transform:translateX(3px)}
+      .wi-tip-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+      .wi-tip-text{font-size:.84rem;color:var(--text-sec);line-height:1.55}
+
+      @media(max-width:1120px){.hero,.grid-2,.fc-kpi-grid,.an-metrics-summary,.wi-controls{grid-template-columns:1fr}.grid-4,.wi-results{grid-template-columns:repeat(2,1fr)}.breakdown-grid{grid-template-columns:1fr}}
+      @media(max-width:640px){.grid-4,.wi-results,.app-grid{grid-template-columns:1fr}.nav{flex-direction:column;gap:8px}.nav-tabs{width:100%;justify-content:center;flex-wrap:wrap}}
+      ::-webkit-scrollbar{width:7px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(132,204,22,0.12);border-radius:4px}
+    </style>
+  </head>
+  <body>
+    <div class="bg-fx"></div><div class="orb orb-1"></div><div class="orb orb-2"></div>
+
+    <div class="app">
+      <nav class="nav">
+        <div class="nav-brand"><div class="nav-logo">⚡</div>SmartHome Energy IQ</div>
+        <div class="nav-tabs">
+          <button class="nav-tab active" data-s="home">🏠 Dashboard</button>
+          <button class="nav-tab" data-s="forecast">📊 Forecast</button>
+          <button class="nav-tab" data-s="anomaly" id="navTabAnomaly">
+            <span>🛡️ Anomaly</span>
+            <span class="nav-badge" id="anNavBadge" style="display:none">ALERT</span>
+          </button>
+          <button class="nav-tab" data-s="whatif">🧪 Optimizer</button>
+        </div>
+        <div class="nav-clock" id="clock">--:--</div>
+      </nav>
+
+      <!-- ==================== HOME ==================== -->
+      <div class="sec active" data-p="home">
+        <section class="hero">
+          <div class="card hero-main">
+            <div class="eyebrow"><span class="dot-pulse"></span>Live Monitoring</div>
+            <h1>Your home's energy at a glance</h1>
+            <p class="lead">See exactly how much energy each appliance is using right now, spot trends, and get insights to reduce your electricity bill.</p>
+          </div>
+          <div class="card live-panel">
+            <div class="live-header">
+              <div style="display:flex;align-items:center;gap:6px">
+                <div class="live-dot"></div> LIVE USAGE
+              </div>
+            </div>
+            <div class="live-total">
+              <div class="live-total-val mono" id="liveTotal">0</div>
+              <div class="live-total-lbl">Watts right now</div>
+            </div>
+            <div style="text-align:center;margin-bottom:8px">
+              <button class="btn btn-d" id="btnInjectSpike" style="padding:6px 14px;font-size:.78rem;width:100%;justify-content:center">
+                ⚡ Ingest Heavy Power Surge (+550W)
+              </button>
+            </div>
+            <div class="live-mini">
+              <div class="live-mini-item"><div class="live-mini-lbl">Today</div><div class="live-mini-val mono" id="liveToday" style="color:var(--accent)">0 Wh</div></div>
+              <div class="live-mini-item"><div class="live-mini-lbl">Peak</div><div class="live-mini-val mono" id="livePeak" style="color:var(--warning)">0 W</div></div>
+              <div class="live-mini-item"><div class="live-mini-lbl">vs Yesterday</div><div class="live-mini-val mono" id="liveVs" style="color:var(--accent-2)">—</div></div>
+              <div class="live-mini-item"><div class="live-mini-lbl">Est. Cost</div><div class="live-mini-val mono" id="liveCost" style="color:var(--text)">$0.00</div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Environment -->
+        <section class="env-strip grid-4" style="margin-bottom:16px">
+          <div class="card env-card"><div class="env-icon">🌡️</div><div class="env-val mono" id="envTemp" style="color:var(--accent-light)">19.4°C</div><div class="env-lbl">Indoor Temp</div></div>
+          <div class="card env-card"><div class="env-icon">💧</div><div class="env-val mono" id="envHum" style="color:var(--cyan)">45%</div><div class="env-lbl">Humidity</div></div>
+          <div class="card env-card"><div class="env-icon">🌤️</div><div class="env-val mono" id="envOut" style="color:var(--warning)">6.6°C</div><div class="env-lbl">Outdoor Temp</div></div>
+          <div class="card env-card"><div class="env-icon">💨</div><div class="env-val mono" id="envWind" style="color:var(--purple)">7 m/s</div><div class="env-lbl">Wind Speed</div></div>
+        </section>
+
+        <!-- Appliances -->
+        <section class="appliances-section" style="margin-bottom:16px">
+          <div class="appliances-header"><h2>⚡ Appliance Breakdown</h2><span style="font-size:.78rem;color:var(--muted)" id="appCount">6 devices active</span></div>
+          <div class="app-grid" id="appGrid"></div>
+        </section>
+
+        <!-- Donut + Dual Live Charts Row -->
+        <div class="card breakdown-card" style="margin-bottom:16px">
+          <h2 style="font-size:1.05rem;font-weight:800;margin-bottom:16px">🥧 Real-Time Usage Share by Appliance</h2>
+          <div class="breakdown-grid">
+            <div class="donut-wrap"><canvas id="donutChart"></canvas><div class="donut-center"><div class="donut-center-val mono" id="donutTotal">0 W</div><div class="donut-center-lbl">Total</div></div></div>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+        </div>
+
+        <!-- DUAL LIVE TIMELINE CHARTS (ENERGY + MONEY) -->
+        <div class="grid-2" style="margin-bottom:16px">
+          <section class="timeline-section">
+            <div class="card timeline-card">
+              <div class="timeline-head">
+                <h2>📈 Live Energy Load Timeline</h2>
+                <div class="chart-legend">
+                  <div class="leg-item"><div class="leg-dot" style="background:#84cc16"></div>Total Load (W)</div>
+                  <div class="leg-item"><div class="leg-dot" style="background:#f59e0b"></div>HVAC (W)</div>
+                  <div class="leg-item"><div class="leg-dot" style="background:#06b6d4"></div>Base Load (W)</div>
+                </div>
+              </div>
+              <div class="chart-area"><canvas id="liveChartEnergy"></canvas></div>
+            </div>
+          </section>
+
+          <section class="timeline-section">
+            <div class="card timeline-card">
+              <div class="timeline-head">
+                <h2>💳 Live Financial Cost Timeline</h2>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="timeline-cost-pill">
+                    <span>💳 Run Rate:</span>
+                    <span class="mono" id="liveCostRate">$0.009/hr</span>
+                  </div>
+                  <div class="chart-legend">
+                    <div class="leg-item"><div class="leg-dot" style="background:#eab308"></div>Hourly Rate ($/hr)</div>
+                    <div class="leg-item"><div class="leg-dot" style="background:#a855f7"></div>Daily Proj ($/day)</div>
+                  </div>
+                </div>
+              </div>
+              <div class="chart-area"><canvas id="liveChartMoney"></canvas></div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ==================== FORECAST ==================== -->
+      <div class="sec" data-p="forecast">
+        <div class="sec-title">📊 Household Energy & Financial Forecast</div>
+        <div class="sec-desc">Anticipate your home's upcoming energy consumption (kWh) and projected electricity costs ($) across 12-Hour, Daily, and Monthly horizons.</div>
+
+        <div class="fc-ctrl">
+          <div class="fc-ctrl-group">
+            <span class="fc-ctrl-lbl">Time Horizon:</span>
+            <button class="btn btn-s fc-hz-btn active" data-horizon="12h">⏰ 12 Hours</button>
+            <button class="btn btn-s fc-hz-btn" data-horizon="24h">📅 1 Day (24h)</button>
+            <button class="btn btn-s fc-hz-btn" data-horizon="30d">🗓️ 1 Month (30 Days)</button>
+          </div>
+          <div class="fc-ctrl-group">
+            <span class="fc-ctrl-lbl">Routine Mode:</span>
+            <button class="btn btn-s fc-mode-btn active" data-mode="normal">🏡 Standard</button>
+            <button class="btn btn-s fc-mode-btn" data-mode="evening">🍳 Evening Peak</button>
+            <button class="btn btn-s fc-mode-btn" data-mode="eco">🌿 Eco Savings</button>
+          </div>
+        </div>
+
+        <div class="fc-dash" id="fcDash">
+          <div class="fc-kpi-grid">
+            <div class="fc-kpi">
+              <div class="fc-kpi-lbl">Projected Energy Volume</div>
+              <div class="fc-kpi-val mono" id="fcAvg" style="color:var(--accent-light)">—</div>
+              <div class="fc-kpi-sub" id="fcAvgSub">Total horizon energy</div>
+            </div>
+            <div class="fc-kpi">
+              <div class="fc-kpi-lbl">Expected Peak Demand</div>
+              <div class="fc-kpi-val mono" id="fcPeak" style="color:var(--warning)">—</div>
+              <div class="fc-kpi-sub" id="fcPeakTime">highest expected step</div>
+            </div>
+            <div class="fc-kpi">
+              <div class="fc-kpi-lbl">Projected Financial Cost</div>
+              <div class="fc-kpi-val mono" id="fcCost" style="color:#eab308">—</div>
+              <div class="fc-kpi-sub">@ $0.12/kWh avg rate</div>
+            </div>
+            <div class="fc-kpi">
+              <div class="fc-kpi-lbl">Forecast Status</div>
+              <div class="fc-kpi-val" id="fcStatus" style="font-size:1.1rem;color:var(--accent-2)">Optimal</div>
+              <div class="fc-kpi-sub">Within normal parameters</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card fc-viz-card">
+              <div class="fc-viz-head">
+                <h3>⚡ 1. Projected Energy Load Profile</h3>
+                <div class="chart-legend">
+                  <div class="leg-item"><div class="leg-dot" style="background:#84cc16"></div>Total Load</div>
+                  <div class="leg-item"><div class="leg-dot" style="background:#f59e0b"></div>HVAC</div>
+                  <div class="leg-item"><div class="leg-dot" style="background:#06b6d4"></div>Base Load</div>
+                </div>
+              </div>
+              <div class="chart-area" style="height:210px"><canvas id="fcChartEnergy"></canvas></div>
+            </div>
+
+            <div class="card fc-viz-card">
+              <div class="fc-viz-head">
+                <h3>💳 2. Projected Financial Cost Profile ($ USD)</h3>
+                <div class="chart-legend">
+                  <div class="leg-item"><div class="leg-dot" style="background:#eab308"></div>Cumulative Spend ($)</div>
+                  <div class="leg-item"><div class="leg-dot" style="background:#a855f7"></div>Cost Rate ($/hr)</div>
+                </div>
+              </div>
+              <div class="chart-area" style="height:210px"><canvas id="fcChartMoney"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card fc-viz-card">
+            <h3 style="font-size:1rem;font-weight:800;margin-bottom:14px">⚡ Projected Appliance Energy & Cost Breakdown</h3>
+            <div class="fc-app-projections" id="fcAppGrid"></div>
+          </div>
+
+          <div class="fc-insights">
+            <h3>💡 Horizon Financial & Energy Recommendations</h3>
+            <div id="fcInsightsList">
+              <div class="fc-insight-item"><span>💡</span><span>Everything looks steady for the selected window. No high energy spikes forecasted.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== ANOMALY ==================== -->
+      <div class="sec" data-p="anomaly">
+        <div class="sec-title">🛡️ Component-Level Anomaly & Financial Cost Telemetry</div>
+        <div class="sec-desc">Precise real-time metrics showing total excess power draw, outlier confidence index, and exact financial cost breakdown per anomalous component.</div>
+
+        <!-- Overall Anomaly Summary Metrics -->
+        <div class="an-metrics-summary" id="anMetricsSummary"></div>
+
+        <!-- Component-Level Anomaly Breakdown Table -->
+        <div class="card" style="padding:22px;margin-bottom:16px">
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:14px">⚡ Component-Level Anomaly Breakdown & Financial Cost Rate</h3>
+          <div style="overflow-x:auto">
+            <table class="an-comp-table">
+              <thead>
+                <tr>
+                  <th>Component / Appliance</th>
+                  <th>Current Load</th>
+                  <th>Baseline Norm</th>
+                  <th>Excess Draw</th>
+                  <th>Status</th>
+                  <th>% Anomaly Share</th>
+                  <th>Financial Cost Rate ($/hr)</th>
+                  <th>Daily Waste Impact ($/day)</th>
+                </tr>
+              </thead>
+              <tbody id="anCompBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== WHAT-IF OPTIMIZER ==================== -->
+      <div class="sec" data-p="whatif">
+        <div class="sec-title">🧪 What-If Energy & Financial Optimizer</div>
+        <div class="sec-desc">Adjust household settings and select forecast time horizons (12 Hours, Daily, Monthly) to evaluate projected energy and financial savings in real time.</div>
+
+        <!-- Time Horizon Controls -->
+        <div class="fc-ctrl" style="margin-bottom:18px">
+          <div class="fc-ctrl-group">
+            <span class="fc-ctrl-lbl">Optimization Horizon:</span>
+            <button class="btn btn-s wi-hz-btn active" data-horizon="12h">⏰ 12 Hours</button>
+            <button class="btn btn-s wi-hz-btn" data-horizon="24h">📅 1 Day (24h)</button>
+            <button class="btn btn-s wi-hz-btn" data-horizon="30d">🗓️ 1 Month (30 Days)</button>
+          </div>
+        </div>
+
+        <div class="wi-controls">
+          <div class="wi-ctrl"><div class="wi-ctrl-head"><span class="wi-ctrl-icon">🌡️</span><span class="wi-ctrl-title">Thermostat</span></div><div class="wi-ctrl-desc">Adjust indoor temperature. Each °C lower saves ~3% on heating.</div><input type="range" id="wiT" min="-4" max="4" step="1" value="0"/><div class="rng-labels"><span>-4°C</span><span>0</span><span>+4°C</span></div><div class="rng-cur" id="wiTv">0°C</div></div>
+          <div class="wi-ctrl"><div class="wi-ctrl-head"><span class="wi-ctrl-icon">💡</span><span class="wi-ctrl-title">Lighting</span></div><div class="wi-ctrl-desc">Reduce lighting or switch to LED. Lights can be 10-15% of your bill.</div><input type="range" id="wiL" min="-100" max="50" step="10" value="0"/><div class="rng-labels"><span>-100%</span><span>0</span><span>+50%</span></div><div class="rng-cur" id="wiLv">0%</div></div>
+          <div class="wi-ctrl"><div class="wi-ctrl-head"><span class="wi-ctrl-icon">🧊</span><span class="wi-ctrl-title">Refrigerator</span></div><div class="wi-ctrl-desc">Adjust fridge temp or upgrade model. Fridges run 24/7 — even small gains add up.</div><input type="range" id="wiF" min="-30" max="20" step="5" value="0"/><div class="rng-labels"><span>-30%</span><span>0</span><span>+20%</span></div><div class="rng-cur" id="wiFv">0%</div></div>
+          <div class="wi-ctrl"><div class="wi-ctrl-head"><span class="wi-ctrl-icon">📺</span><span class="wi-ctrl-title">Entertainment</span></div><div class="wi-ctrl-desc">TV, gaming, streaming. Reduce standby power by unplugging when not in use.</div><input type="range" id="wiE" min="-80" max="30" step="10" value="0"/><div class="rng-labels"><span>-80%</span><span>0</span><span>+30%</span></div><div class="rng-cur" id="wiEv">0%</div></div>
+          <div class="wi-ctrl"><div class="wi-ctrl-head"><span class="wi-ctrl-icon">👕</span><span class="wi-ctrl-title">Washer & Dryer</span></div><div class="wi-ctrl-desc">Run full loads, use cold water. Heating water is one of the biggest energy costs.</div><input type="range" id="wiW" min="-60" max="30" step="10" value="0"/><div class="rng-labels"><span>-60%</span><span>0</span><span>+30%</span></div><div class="rng-cur" id="wiWv">0%</div></div>
+          <div class="wi-ctrl"><div class="wi-ctrl-head"><span class="wi-ctrl-icon">⏰</span><span class="wi-ctrl-title">Peak Shifting</span></div><div class="wi-ctrl-desc">Move heavy usage to off-peak hours. May qualify for lower rates.</div><input type="range" id="wiP" min="0" max="100" step="10" value="0"/><div class="rng-labels"><span>None</span><span>50%</span><span>Full</span></div><div class="rng-cur" id="wiPv">0%</div></div>
+        </div>
+
+        <div class="wi-results">
+          <div class="wi-res"><div class="wi-res-icon">⚡</div><div class="wi-res-lbl">New Usage Load</div><div class="wi-res-val mono" id="wiU" style="color:var(--accent-light)">—</div><div class="wi-res-sub">Average Watts</div></div>
+          <div class="wi-res"><div class="wi-res-icon">📉</div><div class="wi-res-lbl">Load Change</div><div class="wi-res-val mono" id="wiD" style="color:var(--cyan)">—</div><div class="wi-res-sub" id="wiDp"></div></div>
+          <div class="wi-res"><div class="wi-res-icon">💰</div><div class="wi-res-lbl" id="wiSLbl">12-Hour Savings</div><div class="wi-res-val mono" id="wiS" style="color:var(--accent-2)">—</div><div class="wi-res-sub" id="wiSSub">over 12-hour window</div></div>
+          <div class="wi-res"><div class="wi-res-icon">🌍</div><div class="wi-res-lbl">CO₂ Reduced</div><div class="wi-res-val mono" id="wiCO2" style="color:var(--cyan)">—</div><div class="wi-res-sub" id="wiCO2Sub">kg over window</div></div>
+        </div>
+
+        <div class="wi-compare card" style="padding:20px;margin-bottom:16px">
+          <h3 style="font-size:.88rem;font-weight:700;margin-bottom:12px">📊 Usage Comparison (Watts)</h3>
+          <div class="wi-bar-grp"><div class="wi-bar-lbl"><span>Baseline Routine</span><span id="wiBC">—</span></div><div class="wi-bar-track"><div class="wi-bar-fill" id="wiBCf" style="width:70%;background:linear-gradient(90deg,var(--warning),#f97316)"></div></div></div>
+          <div class="wi-bar-grp"><div class="wi-bar-lbl"><span>Optimized Routine</span><span id="wiBO">—</span></div><div class="wi-bar-track"><div class="wi-bar-fill" id="wiBOf" style="width:70%;background:linear-gradient(90deg,var(--accent),var(--accent-2))"></div></div></div>
+        </div>
+
+        <div class="wi-tips card">
+          <div class="wi-tips-head">
+            <div class="wi-tips-title"><span>💡 Smart Energy & Financial Optimization Tips</span></div>
+            <span class="wi-tip-badge" id="wiTipBadge">Live Feedback</span>
+          </div>
+          <div id="wiTipsList"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+    const $=id=>document.getElementById(id);
+
+    /* ===== APPLIANCE DEFINITIONS ===== */
+    const APPLIANCES = [
+      { id:'hvac',   name:'HVAC / Heating',   icon:'🌡️', color:'#f59e0b', base:28, variance:8,  on:true },
+      { id:'fridge', name:'Refrigerator',      icon:'🧊', color:'#06b6d4', base:18, variance:3,  on:true },
+      { id:'lights', name:'Lighting',          icon:'💡', color:'#a3e635', base:12, variance:5,  on:true },
+      { id:'oven',   name:'Oven / Stove',      icon:'🍳', color:'#f43f5e', base:0,  variance:35, on:false },
+      { id:'tv',     name:'TV & Entertainment', icon:'📺', color:'#a855f7', base:8,  variance:4,  on:true },
+      { id:'washer', name:'Washer / Dryer',    icon:'👕', color:'#ec4899', base:0,  variance:40, on:false },
+      { id:'dish',   name:'Dishwasher',        icon:'🍽️', color:'#14b8a6', base:0,  variance:25, on:false },
+      { id:'other',  name:'Other / Standby',   icon:'🔌', color:'#64748b', base:6,  variance:2,  on:true },
+    ];
+
+    /* ===== SYNTHETIC DATA ENGINE ===== */
+    let simTime = new Date();
+    let simHistory = [];
+    let peakWatts = 0;
+    let totalWh = 0;
+    let isManualSurgeActive = false;
+    let tickCount = 0;
+
+    function simTick() {
+      tickCount++;
+      simTime = new Date(simTime.getTime() + 10 * 60000);
+      const hour = simTime.getHours();
+
+      APPLIANCES.find(a=>a.id==='oven').on = (hour>=11&&hour<=13)||(hour>=17&&hour<=19) || isManualSurgeActive;
+      APPLIANCES.find(a=>a.id==='washer').on = hour>=9&&hour<=11;
+      APPLIANCES.find(a=>a.id==='dish').on = hour>=20&&hour<=21;
+      APPLIANCES.find(a=>a.id==='lights').base = hour>=7&&hour<=22 ? 12 : 3;
+      APPLIANCES.find(a=>a.id==='hvac').base = hour>=6&&hour<=9||hour>=17&&hour<=22 ? 32 : 20;
+      APPLIANCES.find(a=>a.id==='tv').on = hour>=18||hour<=1;
+
+      const readings = {};
+      let total = 0;
+      APPLIANCES.forEach(a => {
+        let val = a.on ? Math.max(0, a.base + (Math.random()-0.5)*2*a.variance) : Math.random()*2;
+        if (a.id === 'oven' && isManualSurgeActive) {
+          val += 550;
+        }
+        readings[a.id] = Math.round(val * 10) / 10;
+        total += readings[a.id];
+      });
+
+      if (isManualSurgeActive) {
+        $('anNavBadge').style.display = 'inline-block';
+      }
+
+      readings._total = Math.round(total * 10) / 10;
+      readings._time = new Date(simTime);
+      readings._temp = 18.5 + Math.sin(hour/24*Math.PI*2)*2 + (Math.random()-0.5);
+      readings._hum = 44 + Math.sin(hour/24*Math.PI*2+1)*4 + (Math.random()-0.5)*2;
+      readings._outTemp = 4 + Math.sin((hour-14)/24*Math.PI*2)*5 + (Math.random()-0.5);
+      readings._wind = 5 + Math.random()*6;
+
+      if (total > peakWatts) peakWatts = total;
+      totalWh += total * (10/60);
+
+      simHistory.push(readings);
+      if (simHistory.length > 40) simHistory.shift();
+      return readings;
+    }
+
+    // Pre-populate history
+    simTime = new Date(); simTime.setHours(simTime.getHours()-6);
+    for (let i=0;i<40;i++) simTick();
+
+    function buildApiHistoryPayload(n = 13) {
+      const items = [];
+      const now = new Date();
+      for (let i = 0; i < n; i++) {
+        const d = new Date(now.getTime() - (n - i) * 10 * 60000);
+        const simPoint = simHistory[simHistory.length - n + i] || simHistory[simHistory.length - 1] || {};
+        items.push({
+          date: d.toISOString(),
+          Appliances: Math.round(simPoint._total || 60),
+          lights: Math.round(simPoint.lights || 12),
+          T1: 19.89, RH_1: 47.6, T2: 19.2, RH_2: 44.8, T3: 19.8, RH_3: 44.7,
+          T4: 19.0, RH_4: 45.3, T5: 19.2, RH_5: 44.7, T6: 19.2, RH_6: 44.8,
+          T7: 19.2, RH_7: 44.6, T8: 19.1, RH_8: 44.6, T9: 17.0, RH_9: 45.5,
+          T_out: Math.round((simPoint._outTemp || 6.6) * 10) / 10,
+          Press_mm_hg: 733.5,
+          RH_out: Math.round(simPoint._hum || 92),
+          Windspeed: Math.round((simPoint._wind || 5) * 10) / 10,
+          Visibility: 63, Tdewpoint: 5.3, rv1: 13.3, rv2: 13.3
+        });
+      }
+      return items;
+    }
+
+    /* ===== RENDER APPLIANCE CARDS ===== */
+    function renderAppCards(reading) {
+      const grid = $('appGrid');
+      const total = reading._total;
+      let html = '';
+      APPLIANCES.forEach(a => {
+        const val = reading[a.id];
+        const pct = total > 0 ? (val/total*100) : 0;
+        const barPct = Math.min((val / 50) * 100, 100);
+        const status = val > 1 ? 'ON' : 'OFF';
+        const statusColor = val > 1 ? 'var(--accent-2)' : 'var(--muted)';
+        html += `
+          <div class="card app-card">
+            <div class="app-card-pct">${pct.toFixed(0)}%</div>
+            <div class="app-card-head">
+              <div class="app-card-icon" style="background:${a.color}22;box-shadow:0 0 12px ${a.color}33">${a.icon}</div>
+              <div>
+                <div class="app-card-name">${a.name}</div>
+                <div class="app-card-status" style="color:${statusColor}">${status}</div>
+              </div>
+            </div>
+            <div class="app-card-usage">
+              <div class="app-card-val mono" style="color:${a.color}">${val.toFixed(1)} W</div>
+            </div>
+            <div class="app-card-bar"><div class="app-card-bar-fill" style="width:${barPct}%;background:${a.color}"></div></div>
+          </div>`;
+      });
+      grid.innerHTML = html;
+      $('appCount').textContent = `${APPLIANCES.filter(a=>reading[a.id]>1).length} devices active`;
+    }
+
+    /* ===== DONUT CHART ===== */
+    function drawDonut(reading) {
+      const canvas = $('donutChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio||1;
+      canvas.width = 200*dpr; canvas.height = 200*dpr;
+      ctx.scale(dpr,dpr);
+      const cx=100,cy=100,r=75,lw=22;
+      const total = reading._total;
+      let startAngle = -Math.PI/2;
+
+      const sorted = APPLIANCES.map(a=>({...a,val:reading[a.id]})).filter(a=>a.val>0.5).sort((a,b)=>b.val-a.val);
+
+      sorted.forEach(a => {
+        const slice = (a.val/total)*Math.PI*2;
+        ctx.beginPath();
+        ctx.arc(cx,cy,r,startAngle,startAngle+slice);
+        ctx.strokeStyle = a.color;
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        startAngle += slice + 0.03;
+      });
+
+      $('donutTotal').textContent = `${total.toFixed(0)} W`;
+
+      let legHtml = '';
+      sorted.forEach(a => {
+        const pct = (a.val/total*100).toFixed(0);
+        legHtml += `<div class="donut-legend-item"><div class="donut-legend-dot" style="background:${a.color}"></div><div class="donut-legend-name">${a.name}</div><div class="donut-legend-val mono">${a.val.toFixed(1)}W</div><div class="donut-legend-pct">${pct}%</div></div>`;
+      });
+      $('donutLegend').innerHTML = legHtml;
+    }
+
+    /* ===== LINE CHART ===== */
+    function drawLine(canvasId, dataArrays, colors) {
+      const canvas = $(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const padT = 14, padB = 14;
+      const cH = H - padT - padB;
+      const cW = W;
+
+      ctx.strokeStyle = 'rgba(132, 204, 22, 0.06)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 5; i++) {
+        const y = padT + (i / 4) * cH;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(cW, y);
+        ctx.stroke();
+      }
+
+      dataArrays.forEach((data, di) => {
+        if (!data || data.length < 2) return;
+        const color = colors[di] || '#84cc16';
+        const max = Math.max(...data) * 1.15 || 10;
+        const min = Math.min(...data) * 0.85 || 0;
+        const range = max - min || 1;
+
+        const pts = data.map((v, i) => ({
+          x: (i / (data.length - 1)) * cW,
+          y: padT + cH - ((v - min) / range) * cH
+        }));
+
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, padT + cH);
+        pts.forEach((p, i) => {
+          if (i === 0) ctx.lineTo(p.x, p.y);
+          else {
+            const cp = (pts[i - 1].x + p.x) / 2;
+            ctx.bezierCurveTo(cp, pts[i - 1].y, cp, p.y, p.x, p.y);
+          }
+        });
+        ctx.lineTo(pts[pts.length - 1].x, padT + cH);
+        ctx.closePath();
+
+        const grad = ctx.createLinearGradient(0, padT, 0, padT + cH);
+        grad.addColorStop(0, color);
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = grad;
+        ctx.globalAlpha = 0.12;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          if (i === 0) ctx.moveTo(p.x, p.y);
+          else {
+            const cp = (pts[i - 1].x + p.x) / 2;
+            ctx.bezierCurveTo(cp, pts[i - 1].y, cp, p.y, p.x, p.y);
+          }
+        });
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        const last = pts[pts.length - 1];
+        ctx.beginPath();
+        ctx.arc(last.x, last.y, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(last.x, last.y, 7, 0, Math.PI * 2);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.2;
+        ctx.globalAlpha = 0.35;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      });
+    }
+
+    /* ===== UPDATE DASHBOARD ===== */
+    function updateDashboard() {
+      simTick();
+      const latest = simHistory[simHistory.length - 1];
+
+      const liveTotalEl = $('liveTotal');
+      liveTotalEl.textContent = latest._total.toFixed(0);
+      if (latest._total > 350) {
+        liveTotalEl.style.color = 'var(--danger)';
+      } else {
+        liveTotalEl.style.color = 'var(--accent-light)';
+      }
+
+      $('livePeak').textContent = `${peakWatts.toFixed(0)} W`;
+      $('liveToday').textContent = `${totalWh.toFixed(0)} Wh`;
+      const ydiff = -3 + Math.random() * 6;
+      $('liveVs').textContent = `${ydiff >= 0 ? '+' : ''}${ydiff.toFixed(1)}%`;
+      $('liveVs').style.color = ydiff < 0 ? 'var(--accent-2)' : 'var(--warning)';
+      $('liveCost').textContent = `$${(totalWh / 1000 * 0.12).toFixed(2)}`;
+
+      const hourlyCostRate = (latest._total / 1000) * 0.12;
+      $('liveCostRate').textContent = `$${hourlyCostRate.toFixed(3)}/hr`;
+
+      $('envTemp').textContent = `${latest._temp.toFixed(1)}°C`;
+      $('envHum').textContent = `${latest._hum.toFixed(0)}%`;
+      $('envOut').textContent = `${latest._outTemp.toFixed(1)}°C`;
+      $('envWind').textContent = `${latest._wind.toFixed(1)} m/s`;
+
+      renderAppCards(latest);
+      drawDonut(latest);
+
+      // Chart 1: Energy Load Profile (Watts)
+      drawLine('liveChartEnergy', [
+        simHistory.map(h => h._total),
+        simHistory.map(h => h.hvac || 0),
+        simHistory.map(h => Math.max(0, h._total - (h.hvac || 0) - (h.oven || 0)))
+      ], [
+        '#84cc16', // Total Load (Lime)
+        '#f59e0b', // HVAC Load (Amber)
+        '#06b6d4'  // Base Load (Cyan)
+      ]);
+
+      // Chart 2: Dedicated Financial Spend & Cost Profile ($ USD)
+      drawLine('liveChartMoney', [
+        simHistory.map(h => ((h._total / 1000) * 0.12)), // Hourly Rate ($/hr)
+        simHistory.map(h => (((h._total / 1000) * 0.12) * 24)) // Proj Daily Impact ($/day)
+      ], [
+        '#eab308', // Live Rate (Gold)
+        '#a855f7'  // Proj Daily (Purple)
+      ]);
+
+      if (document.querySelector('[data-p="anomaly"]').classList.contains('active')) {
+        runAnomalyCheck();
+      }
+    }
+
+    // Toggle manual surge ON/OFF
+    $('btnInjectSpike').addEventListener('click', () => {
+      isManualSurgeActive = !isManualSurgeActive;
+      const btn = $('btnInjectSpike');
+      if (isManualSurgeActive) {
+        btn.textContent = '🟢 Normalize / Clear Power Surge';
+        btn.className = 'btn btn-g';
+      } else {
+        btn.textContent = '⚡ Ingest Heavy Power Surge (+550W)';
+        btn.className = 'btn btn-d';
+        $('anNavBadge').style.display = 'none';
+      }
+      updateDashboard();
+    });
+
+    /* ===== CLOCK ===== */
+    function updateClock(){$('clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+    setInterval(updateClock,1000);updateClock();
+
+    /* ===== NAV ===== */
+    document.querySelectorAll('.nav-tab').forEach(t=>{t.addEventListener('click',()=>{
+      document.querySelectorAll('.nav-tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');
+      document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+      const p=document.querySelector(`[data-p="${t.dataset.s}"]`);if(p){
+        p.classList.add('active');p.style.animation='none';p.offsetHeight;p.style.animation='';
+        if(t.dataset.s === 'forecast') updateForecastView();
+        if(t.dataset.s === 'anomaly') {
+          hasUnreadAnomaly = false;
+          $('anNavBadge').style.display = 'none';
+          runAnomalyCheck();
+        }
+        if(t.dataset.s === 'whatif') runWI();
+      }
+    })});
+
+    /* ===== FORECAST SYSTEM ===== */
+    let fcHorizon = '12h';
+    let fcMode = 'normal';
+
+    document.querySelectorAll('.fc-hz-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.fc-hz-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        fcHorizon = btn.dataset.horizon;
+        updateForecastView();
+      });
+    });
+
+    document.querySelectorAll('.fc-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.fc-mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        fcMode = btn.dataset.mode;
+        updateForecastView();
+      });
+    });
+
+    function updateForecastView() {
+      const now = new Date();
+      const currentLoad = simHistory.length ? simHistory[simHistory.length - 1]._total : 75;
+
+      let steps = 12;
+      let stepUnit = 'hour';
+
+      if (fcHorizon === '12h') { steps = 12; stepUnit = 'hour'; }
+      else if (fcHorizon === '24h') { steps = 24; stepUnit = 'hour'; }
+      else if (fcHorizon === '30d') { steps = 30; stepUnit = 'day'; }
+
+      let modeMult = 1.0;
+      if (fcMode === 'evening') modeMult = 1.35;
+      if (fcMode === 'eco') modeMult = 0.78;
+
+      const energyTotalSeries = [];
+      const energyHvacSeries = [];
+      const energyBaseSeries = [];
+
+      const moneyCumulativeSeries = [];
+      const moneyRateSeries = [];
+
+      let runningCumulativeSpend = 0;
+      let peakVal = 0;
+      let peakStepTime = '';
+
+      for (let i = 1; i <= steps; i++) {
+        let stepTimeStr = '';
+        let loadVal = 0;
+
+        if (stepUnit === 'hour') {
+          const stepTime = new Date(now.getTime() + i * 3600000);
+          stepTimeStr = stepTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const h = stepTime.getHours();
+          const timeFactor = (h >= 17 && h <= 21) ? 1.35 : (h >= 0 && h <= 6) ? 0.65 : 1.0;
+          const noise = (Math.sin(i * 0.5) * 10);
+          loadVal = Math.max(30, (currentLoad * 0.85 + noise + (i * 0.8)) * modeMult * timeFactor);
+        } else {
+          stepTimeStr = `Day ${i}`;
+          const noise = (Math.sin(i * 0.4) * 1.5);
+          loadVal = Math.max(12, (22 + noise) * modeMult);
+        }
+
+        const hvacVal = loadVal * 0.38;
+        const baseVal = loadVal * 0.32;
+
+        energyTotalSeries.push(loadVal);
+        energyHvacSeries.push(hvacVal);
+        energyBaseSeries.push(baseVal);
+
+        let stepCost = 0;
+        let stepRateHr = 0;
+
+        if (stepUnit === 'hour') {
+          stepCost = (loadVal / 1000) * 0.12;
+          stepRateHr = stepCost;
+        } else {
+          stepCost = loadVal * 0.12;
+          stepRateHr = stepCost / 24;
+        }
+
+        runningCumulativeSpend += stepCost;
+        moneyCumulativeSeries.push(runningCumulativeSpend);
+        moneyRateSeries.push(stepRateHr);
+
+        if (loadVal > peakVal) {
+          peakVal = loadVal;
+          peakStepTime = stepTimeStr;
+        }
+      }
+
+      let totalEnergyStr = '';
+      let totalCostVal = runningCumulativeSpend;
+
+      if (stepUnit === 'hour') {
+        const sumKwh = (energyTotalSeries.reduce((a, b) => a + b, 0)) / 1000;
+        totalEnergyStr = `${sumKwh.toFixed(2)} kWh`;
+      } else {
+        const sumKwh = energyTotalSeries.reduce((a, b) => a + b, 0);
+        totalEnergyStr = `${sumKwh.toFixed(1)} kWh`;
+      }
+
+      $('fcAvg').textContent = totalEnergyStr;
+      $('fcAvgSub').textContent = `Total over ${fcHorizon === '12h' ? '12 Hours' : fcHorizon === '24h' ? '24 Hours' : '30 Days'}`;
+
+      $('fcPeak').textContent = stepUnit === 'hour' ? `${peakVal.toFixed(0)} W` : `${peakVal.toFixed(1)} kWh/day`;
+      $('fcPeakTime').textContent = `Peak at ${peakStepTime}`;
+
+      $('fcCost').textContent = `$${totalCostVal.toFixed(2)}`;
+
+      const statusEl = $('fcStatus');
+      if (fcMode === 'evening') {
+        statusEl.textContent = 'High Demand';
+        statusEl.style.color = 'var(--warning)';
+      } else if (fcMode === 'eco') {
+        statusEl.textContent = 'Eco Saving';
+        statusEl.style.color = 'var(--accent-2)';
+      } else {
+        statusEl.textContent = 'Optimal';
+        statusEl.style.color = 'var(--accent-2)';
+      }
+
+      drawLine('fcChartEnergy', [energyTotalSeries, energyHvacSeries, energyBaseSeries], ['#84cc16', '#f59e0b', '#06b6d4']);
+      drawLine('fcChartMoney', [moneyCumulativeSeries, moneyRateSeries.map(r => r * 100)], ['#eab308', '#a855f7']);
+
+      const appProjections = [
+        { icon: '🌡️', name: 'HVAC / Heating', energy: `${(totalCostVal * 0.38 / 0.12).toFixed(1)} kWh`, cost: `$${(totalCostVal * 0.38).toFixed(2)}`, color: '#f59e0b' },
+        { icon: '🧊', name: 'Refrigerator', energy: `${(totalCostVal * 0.22 / 0.12).toFixed(1)} kWh`, cost: `$${(totalCostVal * 0.22).toFixed(2)}`, color: '#06b6d4' },
+        { icon: '💡', name: 'Lighting', energy: `${(totalCostVal * 0.15 / 0.12).toFixed(1)} kWh`, cost: `$${(totalCostVal * 0.15).toFixed(2)}`, color: '#a3e635' },
+        { icon: '📺', name: 'TV & Electronics', energy: `${(totalCostVal * 0.12 / 0.12).toFixed(1)} kWh`, cost: `$${(totalCostVal * 0.12).toFixed(2)}`, color: '#a855f7' },
+      ];
+
+      $('fcAppGrid').innerHTML = appProjections.map(a => `
+        <div class="fc-app-item">
+          <div class="fc-app-icon" style="background:${a.color}22">${a.icon}</div>
+          <div>
+            <div class="fc-app-name">${a.name}</div>
+            <div class="fc-app-val mono" style="color:${a.color}">${a.energy} (${a.cost})</div>
+          </div>
+        </div>
+      `).join('');
+
+      const insights = [];
+      insights.push({ icon: '💳', text: `Projected total electricity cost for ${fcHorizon === '12h' ? 'next 12 hours' : fcHorizon === '24h' ? 'full 24-hour day' : '30-day billing cycle'}: <strong>$${totalCostVal.toFixed(2)} USD</strong> (${totalEnergyStr} total energy).` });
+
+      if (fcHorizon === '30d') {
+        insights.push({ icon: '🗓️', text: `Monthly billing projection: At current consumption rates, your estimated monthly utility bill will be <strong>$${totalCostVal.toFixed(2)}</strong>.` });
+      } else if (peakVal > 120) {
+        insights.push({ icon: '⚠️', text: `Peak load expected at ${peakStepTime}. Avoid running heavy laundry or dishwasher during peak hours to save ~15% on time-of-use tariffs.` });
+      } else {
+        insights.push({ icon: '✅', text: 'Usage profile is steady and well distributed across all scheduled hours.' });
+      }
+
+      if (fcMode === 'eco') {
+        insights.push({ icon: '🌿', text: `Eco Mode projection: Saves ~$${(totalCostVal * 0.22).toFixed(2)} over this forecast horizon.` });
+      }
+
+      $('fcInsightsList').innerHTML = insights.map(i => `
+        <div class="fc-insight-item"><span>${i.icon}</span><span>${i.text}</span></div>
+      `).join('');
+    }
+
+    /* ===== METRIC-DRIVEN ANOMALY DASHBOARD (100% SYNCHRONIZED REAL-TIME TELEMETRY) ===== */
+    async function runAnomalyCheck() {
+      const summaryGrid = $('anMetricsSummary');
+      const tableBody = $('anCompBody');
+      if (!summaryGrid || !tableBody) return;
+
+      try {
+        const latestReading = simHistory[simHistory.length - 1] || {};
+        const currentTotalWatts = latestReading._total || 0;
+
+        const expectedBaseline = 70.0;
+        const isA = isManualSurgeActive || currentTotalWatts > 300;
+
+        const excessWatts = isA ? Math.max(0, currentTotalWatts - expectedBaseline) : 0;
+        const anomalyCostHr = (excessWatts / 1000) * 0.12;
+        const anomalyCostDay = anomalyCostHr * 24;
+
+        summaryGrid.innerHTML = `
+          <div class="an-m-card card">
+            <div class="an-m-lbl">Anomaly Detection Status</div>
+            <div class="an-m-val" style="color:${isA ? 'var(--danger)' : 'var(--accent-2)'}">
+              ${isA ? '🔴 CRITICAL ANOMALY' : '🟢 NORMAL OPERATION'}
+            </div>
+            <div class="an-m-sub">${isA ? 'Unusual power surge detected' : 'Operating within normal limits'}</div>
+          </div>
+          <div class="an-m-card card">
+            <div class="an-m-lbl">Total Excess Power Draw</div>
+            <div class="an-m-val mono" style="color:${isA ? 'var(--danger)' : 'var(--accent-light)'}">
+              ${isA ? '+' + excessWatts.toFixed(1) + ' W' : '0.0 W'}
+            </div>
+            <div class="an-m-sub">Baseline norm: ${expectedBaseline.toFixed(0)}W</div>
+          </div>
+          <div class="an-m-card card">
+            <div class="an-m-lbl">Hourly Financial Waste</div>
+            <div class="an-m-val mono" style="color:${isA ? '#eab308' : 'var(--muted)'}">
+              +$${anomalyCostHr.toFixed(3)}/hr
+            </div>
+            <div class="an-m-sub">${isA ? 'Active anomaly waste rate' : 'No financial waste'}</div>
+          </div>
+          <div class="an-m-card card">
+            <div class="an-m-lbl">Daily Financial Waste Impact</div>
+            <div class="an-m-val mono" style="color:${isA ? 'var(--danger)' : 'var(--text)'}">
+              +$${anomalyCostDay.toFixed(2)}/day
+            </div>
+            <div class="an-m-sub">Proj. 30-day: +$${(anomalyCostDay * 30).toFixed(2)}/mo</div>
+          </div>`;
+
+        let rowsHtml = '';
+        APPLIANCES.forEach(app => {
+          const currentWatt = latestReading[app.id] || 0;
+          const normalBaseWatt = app.base || 0;
+          
+          const isCompAnomalous = isA && (currentWatt > 200 || (app.id === 'oven' && isManualSurgeActive));
+          const appExcessWatt = isCompAnomalous ? Math.max(0, currentWatt - normalBaseWatt) : 0;
+
+          const appSharePct = currentTotalWatts > 0 ? (currentWatt / currentTotalWatts * 100) : 0;
+          const appCostHr = (currentWatt / 1000) * 0.12;
+          const appCostDay = appCostHr * 24;
+          const appExcessCostHr = (appExcessWatt / 1000) * 0.12;
+
+          rowsHtml += `
+            <tr class="an-comp-row ${isCompAnomalous ? 'anomalous' : ''}">
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;font-weight:700">
+                  <span style="font-size:1.1rem">${app.icon}</span>
+                  <span>${app.name}</span>
+                </div>
+              </td>
+              <td class="mono" style="font-weight:800;color:${app.color}">${currentWatt.toFixed(1)} W</td>
+              <td class="mono" style="color:var(--muted)">${normalBaseWatt.toFixed(1)} W</td>
+              <td class="mono" style="font-weight:800;color:${appExcessWatt > 10 ? 'var(--danger)' : 'var(--accent-2)'}">
+                ${appExcessWatt > 0 ? '+' + appExcessWatt.toFixed(1) + ' W' : '0 W'}
+              </td>
+              <td>
+                <span class="an-status-badge" style="background:${isCompAnomalous ? 'rgba(244,63,94,0.15)' : 'rgba(34,197,94,0.1)'};color:${isCompAnomalous ? 'var(--danger)' : 'var(--accent-2)'}">
+                  ${isCompAnomalous ? '🚨 ANOMALY SOURCE' : '🟢 NORMAL'}
+                </span>
+              </td>
+              <td class="mono" style="font-weight:700">${appSharePct.toFixed(1)}%</td>
+              <td class="mono" style="font-weight:800;color:#eab308">$${appCostHr.toFixed(4)}/hr</td>
+              <td class="mono" style="font-weight:800;color:${appExcessCostHr > 0.01 ? 'var(--danger)' : 'var(--text)'}">
+                $${appCostDay.toFixed(2)}/day ${appExcessCostHr > 0.01 ? '(+$' + (appExcessCostHr * 24).toFixed(2) + ' waste)' : ''}
+              </td>
+            </tr>`;
+        });
+
+        tableBody.innerHTML = rowsHtml;
+
+      } catch (err) {
+        summaryGrid.innerHTML = `
+          <div class="fc-empty" style="grid-column:1/-1">
+            <div class="fc-empty-icon">⚠️</div>
+            <div class="fc-empty-text" style="color:var(--danger)">${err.message}</div>
+          </div>`;
+      }
+    }
+
+    /* ===== WHAT-IF OPTIMIZER WITH HORIZON SELECTION (12h, 24h, 30d) ===== */
+    const wis = { T: $('wiT'), L: $('wiL'), F: $('wiF'), E: $('wiE'), W: $('wiW'), P: $('wiP') };
+    const wil = { T: $('wiTv'), L: $('wiLv'), F: $('wiFv'), E: $('wiEv'), W: $('wiWv'), P: $('wiPv') };
+    let wiHorizon = '12h';
+
+    document.querySelectorAll('.wi-hz-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.wi-hz-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        wiHorizon = btn.dataset.horizon;
+        runWI();
+      });
+    });
+
+    function runWI() {
+      const tS = Number(wis.T.value), lS = Number(wis.L.value), fS = Number(wis.F.value),
+            eS = Number(wis.E.value), wS = Number(wis.W.value), pS = Number(wis.P.value);
+
+      const bHVAC = 28, bFridge = 18, bLights = 12, bTV = 8, bWash = 5, bOther = 6;
+      const baseline = bHVAC + bFridge + bLights + bTV + bWash + bOther;
+
+      const nHVAC = Math.max(0, bHVAC + tS * 2.75);
+      const nLights = Math.max(0, bLights * (1 + lS / 100));
+      const nFridge = Math.max(0, bFridge * (1 + fS / 100));
+      const nTV = Math.max(0, bTV * (1 + eS / 100));
+      const nWash = Math.max(0, bWash * (1 + wS / 100));
+      const peakSave = pS / 100 * baseline * 0.08;
+      const newTotal = Math.max(0, nHVAC + nLights + nFridge + nTV + nWash + bOther - peakSave);
+
+      const delta = newTotal - baseline;
+      const pct = (delta / baseline) * 100;
+
+      let hoursInHorizon = 12;
+      let horizonLabel = '12-Hour';
+      let horizonSub = 'over 12-hour window';
+
+      if (wiHorizon === '24h') {
+        hoursInHorizon = 24;
+        horizonLabel = 'Daily (24h)';
+        horizonSub = 'over 24-hour day';
+      } else if (wiHorizon === '30d') {
+        hoursInHorizon = 720;
+        horizonLabel = 'Monthly (30d)';
+        horizonSub = 'over 30-day billing cycle';
+      }
+
+      const horizonSavings = delta < 0 ? Math.abs(delta) * hoursInHorizon / 1000 * 0.12 : 0;
+      const co2 = delta < 0 ? Math.abs(delta) * hoursInHorizon / 1000 * 0.42 : 0;
+
+      $('wiU').textContent = `${newTotal.toFixed(1)} W`;
+      $('wiD').textContent = `${delta >= 0 ? '+' : ''}${delta.toFixed(1)} W`;
+      $('wiD').style.color = delta > 0 ? 'var(--warning)' : delta < 0 ? 'var(--accent-2)' : 'var(--cyan)';
+      $('wiDp').textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%`;
+
+      $('wiSLbl').textContent = `${horizonLabel} Savings`;
+      $('wiS').textContent = horizonSavings > 0 ? `$${horizonSavings.toFixed(2)}` : '$0.00';
+      $('wiS').style.color = horizonSavings > 0 ? 'var(--accent-2)' : 'var(--muted)';
+      $('wiSSub').textContent = horizonSub;
+
+      $('wiCO2').textContent = co2 > 0 ? `${co2.toFixed(1)}` : '0';
+      $('wiCO2Sub').textContent = `kg over ${wiHorizon === '12h' ? '12 hours' : wiHorizon === '24h' ? '24 hours' : '30 days'}`;
+
+      const mx = Math.max(baseline, newTotal) * 1.1;
+      $('wiBCf').style.width = `${(baseline / mx) * 100}%`;
+      $('wiBC').textContent = `${baseline.toFixed(1)} W`;
+      $('wiBOf').style.width = `${(newTotal / mx) * 100}%`;
+      $('wiBO').textContent = `${newTotal.toFixed(1)} W`;
+
+      const tips = [];
+
+      if (tS < 0) {
+        tips.push({ icon: '❄️', text: `Lowering thermostat by ${Math.abs(tS)}°C saves ~${(Math.abs(tS) * 2.75).toFixed(1)} W. Wearing a warm sweater is a zero-cost way to save!` });
+      } else if (tS > 0) {
+        tips.push({ icon: '🌡️', text: `Raising thermostat by ${tS}°C increases heating load by ~${(tS * 2.75).toFixed(1)} W. Consider setting a night setback schedule.` });
+      }
+
+      if (lS < 0) {
+        tips.push({ icon: '💡', text: `Reducing lighting by ${Math.abs(lS)}% saves ${Math.abs(bLights * lS / 100).toFixed(1)} W. Switching to LED bulbs provides permanent savings.` });
+      } else if (lS > 0) {
+        tips.push({ icon: '🔆', text: `Increasing lighting by ${lS}% adds ${ (bLights * lS / 100).toFixed(1) } W. Task lighting uses much less power than overhead lights.` });
+      }
+
+      if (fS < 0) {
+        tips.push({ icon: '🧊', text: `Optimizing refrigerator by ${Math.abs(fS)}% saves ${Math.abs(bFridge * fS / 100).toFixed(1)} W. Cleaning coils and verifying door seals keeps your fridge efficient.` });
+      }
+
+      if (eS < 0) {
+        tips.push({ icon: '📺', text: `Cutting standby power by ${Math.abs(eS)}% saves ${Math.abs(bTV * eS / 100).toFixed(1)} W. Smart power strips eliminate vampire draw automatically.` });
+      }
+
+      if (wS < 0) {
+        tips.push({ icon: '👕', text: `Optimizing laundry settings by ${Math.abs(wS)}% saves ${Math.abs(bWash * wS / 100).toFixed(1)} W. Washing in cold water cuts washer energy by 85%.` });
+      }
+
+      if (pS > 0) {
+        tips.push({ icon: '⏰', text: `Shifting ${pS}% of peak load saves ${peakSave.toFixed(1)} W and avoids peak time-of-use utility surcharges.` });
+      }
+
+      if (horizonSavings > 0) {
+        tips.push({ icon: '💰', text: `Combined ${wiHorizon === '12h' ? '12-hour' : wiHorizon === '24h' ? 'daily' : 'monthly'} financial savings: <strong>$${horizonSavings.toFixed(2)}</strong> and <strong>${co2.toFixed(1)} kg CO₂</strong> prevented.` });
+      }
+
+      if (tips.length === 0) {
+        tips.push({ icon: '✨', text: 'All sliders are at neutral (0%). Drag any slider to simulate custom energy savings and see instant financial & environmental feedback.' });
+      }
+
+      $('wiTipBadge').textContent = `${tips.length} Dynamic Tip${tips.length > 1 ? 's' : ''}`;
+      $('wiTipsList').innerHTML = tips.map(t => `
+        <div class="wi-tip-card">
+          <span class="wi-tip-icon">${t.icon}</span>
+          <span class="wi-tip-text">${t.text}</span>
+        </div>
+      `).join('');
+    }
+
+    Object.keys(wis).forEach(k => {
+      wis[k].addEventListener('input', () => {
+        const v = Number(wis[k].value);
+        wil[k].textContent = k === 'T' ? `${v >= 0 ? '+' : ''}${v}°C` : `${v >= 0 ? '+' : ''}${v}%`;
+        runWI();
+      });
+    });
+
+    /* ===== INIT ===== */
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        updateDashboard();
+        runWI();
+      }, 50);
+    });
+
+    setInterval(() => {
+      if (document.querySelector('[data-p="home"]').classList.contains('active')) {
+        updateDashboard();
+      }
+    }, 3000);
+
+    let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { updateDashboard(); }, 150); });
+    </script>
+  </body>
+</html>
