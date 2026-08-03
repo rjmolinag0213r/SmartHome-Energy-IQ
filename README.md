@@ -32,6 +32,21 @@ flowchart LR
 - **Deployment/config:** [requirements.txt](requirements.txt), [Procfile](Procfile), [nixpacks.toml](nixpacks.toml)
 - **Tests:** basic service tests: [tests/test_service_startup.py](tests/test_service_startup.py)
 
+**Tech Stack**
+
+- **Programming languages:** Python 3.11+
+- **Web framework:** FastAPI
+- **ASGI server:** Uvicorn
+- **Data & ML libraries:** pandas, numpy, scikit-learn, joblib
+- **Deep learning / transformers (optional):** torch, transformers (used for optional TimesFM/benchmark models)
+- **Validation / typing:** Pydantic
+- **File upload multipart:** python-multipart
+- **Testing:** pytest (project includes `tests/`)
+- **Deployment & infra:** Docker (recommended), Railway, Heroku, Nixpacks
+- **CI/CD:** GitHub Actions (recommended), any CI that can run Python workflows
+
+The exact pinned Python packages for the repository are in `requirements.txt`.
+
 **Key Features**
 
 - Forecast household appliance energy over a short horizon using exported model artifacts.
