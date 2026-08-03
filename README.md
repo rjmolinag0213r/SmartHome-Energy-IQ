@@ -47,6 +47,16 @@ flowchart LR
 
 The exact pinned Python packages for the repository are in `requirements.txt`.
 
+**Live demo**
+
+You can view the running demo here:
+
+- Live app: https://smarthome-energy-iq-production.up.railway.app/
+
+Scan the QR code to open the demo on a mobile device:
+
+![QR code for live demo](https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://smarthome-energy-iq-production.up.railway.app/)
+
 **Key Features**
 
 - Forecast household appliance energy over a short horizon using exported model artifacts.
@@ -135,3 +145,7 @@ Refer to the original README's Forecast Input example or the request/response sh
 - Commit exported artifacts or use a model registry for production-grade deployments.
 - Add CI that runs `scripts/export_artifacts.py`, builds a Docker image, and runs `pytest` on push.
 - Pin large optional dependencies (`torch`, `transformers`) behind a feature flag to keep deployment lightweight by default.
+
+**Acknowledgments & references**
+
+- Example README used for structure and additional sections: "RAG System - Retrieval-Augmented Generation with Llama 3" (attachment provided). Its structure helped shape the Tech Stack, Architecture, and Deployment sections.
