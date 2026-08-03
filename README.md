@@ -1,123 +1,122 @@
 # SmartHome Energy IQ
 
-SmartHome Energy IQ is a FastAPI prototype for household appliance energy forecasting, anomaly detection, and what-if planning.
+SmartHome Energy IQ is a production-oriented prototype and demo for household appliance energy forecasting, anomaly detection, and scenario-driven what-if planning. It combines research notebooks, an export pipeline for trained artifacts, and a lightweight FastAPI-backed dashboard intended for rapid deployment and MLOps integration.
 
-## Project Overview
+**Architecture & Pipeline**
 
-The project combines notebook research with a small web app:
+```mermaid
+flowchart LR
+  subgraph Development
+    D1["Data and Notebooks\n(Models, Data_VIZ)"] --> D2["Training & Evaluation"]
+    D2 --> D3["Export Artifacts\n(scripts/export_artifacts.py)"]
+  end
+  D3 --> Art["artifacts/\n(models & metadata)"]
+  Art --> Runtime["Runtime\n(app: FastAPI + frontend)"]
+  Runtime --> Users["Users / API clients"]
+  Runtime --> Monitoring["Monitoring & Logs"]
 
-- `Models/` contains the forecasting and anomaly notebooks.
-- `Data_VIZ/` contains the exploratory notebooks and charts.
-- `app/` serves the dashboard UI and API endpoints.
-- `scripts/export_artifacts.py` exports notebook-trained artifacts for deployment.
-
-## Main Features
-
-- Forecast future appliance energy values from recent sensor readings.
-- Check the latest reading for anomaly signals.
-- Use a simple what-if scenario panel to estimate how temperature changes may affect energy use.
-- View live model status and backend selection on the dashboard.
-
-## Local Setup
-
-1. Create and activate a virtual environment.
-2. Install dependencies with `pip install -r requirements.txt`.
-3. Start the app with `uvicorn app.main:app --reload`.
-4. Open `http://127.0.0.1:8000` in your browser.
-
-## API Endpoints
-
-- `GET /` - dashboard frontend.
-- `GET /api/status` - model and deployment status.
-- `GET /health` - simple health check.
-- `POST /forecast` - appliance energy forecast.
-- `POST /anomaly` - anomaly score for the latest reading.
-
-## Forecast Input
-
-The forecast endpoint expects a `history` array. For best results, send at least 13 readings so the lag and rolling features can be built.
-
-Each reading should include:
-
-- `date`
-- `Appliances`
-- `lights`
-- `T1` through `T9`
-- `RH_1` through `RH_9`
-- `T_out`, `Press_mm_hg`, `RH_out`, `Windspeed`, `Visibility`, `Tdewpoint`
-- `rv1`, `rv2`
-
-Example request:
-
-```json
-{
-  "history": [
-    {
-      "date": "2016-01-11T17:00:00",
-      "Appliances": 60,
-      "lights": 30,
-      "T1": 19.89,
-      "RH_1": 47.596667,
-      "T2": 19.2,
-      "RH_2": 44.79,
-      "T3": 19.79,
-      "RH_3": 44.73,
-      "T4": 19.0,
-      "RH_4": 45.29,
-      "T5": 19.2,
-      "RH_5": 44.72,
-      "T6": 19.2,
-      "RH_6": 44.81,
-      "T7": 19.2,
-      "RH_7": 44.64,
-      "T8": 19.1,
-      "RH_8": 44.61,
-      "T9": 17.03,
-      "RH_9": 45.53,
-      "T_out": 6.6,
-      "Press_mm_hg": 733.5,
-      "RH_out": 92,
-      "Windspeed": 7,
-      "Visibility": 63,
-      "Tdewpoint": 5.3,
-      "rv1": 13.275433,
-      "rv2": 13.275433
-    }
-  ],
-  "horizon_steps": 3,
-  "prefer_timesfm": false
-}
+  subgraph CI_CD
+    CI["CI: tests, build, export"] --> Build["Build Image / Deploy"]
+    CI --> D3
+    Build --> Infra["Cloud Platform\n(Railway / Heroku / Docker Registry)"]
+    Build --> Runtime
+  end
 ```
 
-## Railway Deployment
+**Components**
 
-Railway can deploy this app directly because it already includes:
+- **App:** FastAPI application and frontend: [app/main.py](app/main.py), [app/services.py](app/services.py), [app/schemas.py](app/schemas.py)
+- **Artifacts:** exported models and metadata: [artifacts/random_forest_energy_model.joblib](artifacts/random_forest_energy_model.joblib), [artifacts/model_metadata.json](artifacts/model_metadata.json)
+- **Notebooks & Models:** model development and analysis: [Models](Models) and [Data_VIZ](Data_VIZ)
+- **Export Script:** artifact exporter: [scripts/export_artifacts.py](scripts/export_artifacts.py)
+- **Deployment/config:** [requirements.txt](requirements.txt), [Procfile](Procfile), [nixpacks.toml](nixpacks.toml)
+- **Tests:** basic service tests: [tests/test_service_startup.py](tests/test_service_startup.py)
 
-- a `requirements.txt`
-- a `Procfile`
-- a FastAPI app at `app.main:app`
+**Key Features**
 
-### Railway steps
+- Forecast household appliance energy over a short horizon using exported model artifacts.
+- Anomaly detection endpoint for recent sensor batches.
+- Simple what-if panel on the frontend for scenario simulations.
+- MLOps-friendly artifact export and runtime fallback when artifacts are missing.
 
-1. Push the repo to GitHub.
-2. Create a new Railway project and connect the repo.
-3. Let Railway detect the `Procfile` startup command.
-4. Add environment variables if needed:
-   - `ENABLE_TIMESFM=false` for the lightest startup path.
-   - `ARTIFACTS_DIR=artifacts` only if you store model artifacts in that folder.
-   - `TIMESFM_MODEL_ID` only if you want to override the default Hugging Face model.
-5. Deploy and verify `GET /health` and `GET /api/status`.
+**Local development (quick start)**
 
-### Recommended deployment note
+1. Create and activate a virtual environment (Windows example):
 
-The app is deployable on Railway in its current form. If the `artifacts/` folder is not present, the service still starts and falls back to the persistence or heuristic paths. For production-quality model-backed predictions, export and commit or upload the notebook artifacts into `artifacts/`.
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
 
-## TimesFM
+2. Start the application:
 
-TimesFM is optional. The runtime can try the Hugging Face Transformers checkpoint `google/timesfm-2.5-200m-transformers`, but it is treated as a benchmark rather than the default production forecaster.
+```bash
+uvicorn app.main:app --reload
+```
 
-If you want to enable it, set `ENABLE_TIMESFM=true` and make sure the deployment can install `transformers` and `torch`.
+3. Open the dashboard in your browser at `http://127.0.0.1:8000` and exercise the API endpoints such as `POST /forecast` and `POST /anomaly`.
 
-## Bottom Line
+**Running tests**
 
-This project is ready to deploy on Railway for a working prototype. The only thing to improve before a more polished production release is adding the exported notebook artifacts and, if needed, a smaller dependency set for faster builds.
+```bash
+pytest -q
+```
+
+**Deployment**
+
+This project includes multiple deployment options. Pick the one that best fits your platform and scale needs.
+
+- **Railway / Heroku (simple):**
+  - Ensure `requirements.txt` and `Procfile` are present (already included).
+  - Push the repository to GitHub, connect the repo in Railway/Heroku, and let the platform detect the startup command.
+  - Set environment variables as needed (examples below).
+
+- **Docker (recommended for reproducible production):**
+  - Add a `Dockerfile` (example outline below) and build/push an image to your registry.
+
+```dockerfile
+FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080"]
+```
+
+- **Nixpacks / Render:** Use `nixpacks.toml` or platform auto-detection. Nixpacks will build a minimal container automatically from repo metadata.
+
+Environment variables (examples):
+
+- `ENABLE_TIMESFM` (boolean) — set to `true` to enable optional TimesFM checkpoints (requires `transformers` and `torch`).
+- `ARTIFACTS_DIR` — defaults to `artifacts`; change only if you store models elsewhere.
+
+**API summary**
+
+- `GET /` — dashboard frontend
+- `GET /health` — readiness/health check
+- `GET /api/status` — model & runtime status
+- `POST /forecast` — forecast endpoint (expects `history` array and `horizon_steps`)
+- `POST /anomaly` — anomaly score for the latest reading
+
+Refer to the original README's Forecast Input example or the request/response shapes in `app/schemas.py` for details.
+
+**MLOps & Export pipeline**
+
+- Model training and experimentation happen in `Models/` and `Data_VIZ/` notebooks.
+- When a model is ready, run `scripts/export_artifacts.py` to serialize models and metadata into `artifacts/`.
+- The FastAPI runtime loads artifacts from `artifacts/` at startup; if not present it falls back to heuristics or lightweight defaults for demo purposes.
+
+**Team & Roles**
+
+- **Ricardo Jose Molina Gonzalez**: MLOps Lead / Project owner — responsible for CI/CD, artifact export, runtime deployment, and MLOps pipelines.
+- **Maanya Shukla**: Lead Data Scientist — model development and experimental design.
+- **Radiah Khan**: Data Scientist — feature engineering and preprocessing.
+- **Rohil Verma**: ML Engineer — model evaluation, validation, and packaging.
+- **Lynn T. Aung**: Data Analyst / Research — exploratory analysis and visualizations.
+
+**Next steps & recommendations**
+
+- Commit exported artifacts or use a model registry for production-grade deployments.
+- Add CI that runs `scripts/export_artifacts.py`, builds a Docker image, and runs `pytest` on push.
+- Pin large optional dependencies (`torch`, `transformers`) behind a feature flag to keep deployment lightweight by default.
