@@ -64,6 +64,21 @@ Scan the QR code to open the demo on a mobile device:
 - Simple what-if panel on the frontend for scenario simulations.
 - MLOps-friendly artifact export and runtime fallback when artifacts are missing.
 
+**Problem statement**
+
+Residential energy use is often opaque to occupants and building managers: meter-level totals hide appliance-level behavior, anomalies that indicate faults or waste are difficult to detect in time, and non-expert users lack tools to test operational changes (for example, thermostat schedules) before applying them. This makes it hard to reduce waste, benchmark efficiency improvements, and inform decarbonization strategies at the household level.
+
+**How this solution improves transparency**
+
+- Appliance-level forecasting: provides short-horizon predictions for individual appliance groups, exposing which loads drive total consumption.
+- Anomaly detection: surfaces unusual energy patterns that may indicate failing equipment, misconfiguration, or user behavior that increases energy use.
+- What-if simulations: lets users test simple interventions (e.g., temperature adjustments) to estimate their effect before applying changes.
+- Open artifacts & metadata: exported model artifacts and model metadata enable reproducibility and auditability of predictions.
+- Accessible APIs and dashboard: makes insights shareable with occupants, facility managers, or researchers and supports downstream integration (energy analytics, demand response).
+- MLOps practices: CI/CD and reproducible exports ensure model updates are tracked, giving stakeholders confidence in prediction quality over time.
+
+These capabilities together make household energy use more transparent, actionable, and auditable for stakeholders (homeowners, building managers, researchers, and utilities).
+
 **Local development (quick start)**
 
 1. Create and activate a virtual environment (Windows example):
@@ -145,7 +160,3 @@ Refer to the original README's Forecast Input example or the request/response sh
 - Commit exported artifacts or use a model registry for production-grade deployments.
 - Add CI that runs `scripts/export_artifacts.py`, builds a Docker image, and runs `pytest` on push.
 - Pin large optional dependencies (`torch`, `transformers`) behind a feature flag to keep deployment lightweight by default.
-
-**Acknowledgments & references**
-
-- Example README used for structure and additional sections: "RAG System - Retrieval-Augmented Generation with Llama 3" (attachment provided). Its structure helped shape the Tech Stack, Architecture, and Deployment sections.
