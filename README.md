@@ -150,10 +150,9 @@ Refer to the original README's Forecast Input example or the request/response sh
 **Team & Roles**
 
 - **Ricardo Jose Molina Gonzalez**: MLOps Lead / Project owner — responsible for CI/CD, artifact export, runtime deployment, and MLOps pipelines.
-- **Maanya Shukla**: Lead Data Scientist — model development and experimental design.
-- **Radiah Khan**: Data Scientist — feature engineering and preprocessing.
-- **Rohil Verma**: ML Engineer — model evaluation, validation, and packaging.
-- **Lynn T. Aung**: Data Analyst / Research — exploratory analysis and visualizations.
+- **Maanya Shukla**: Data Scientist — responsible for long short-term memory model development and experimental design.
+- **Katherin Castillo-Reyes**: Data Scientist - responsible for model development and responsible for anomaly detection
+- **Jadine Delfin-Watanabe**: Data Scientist - responsible for Data encoding and preprocessing pipeline
 
 **Next steps & recommendations**
 
