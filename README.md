@@ -107,6 +107,17 @@ pytest -q
 
 This project includes multiple deployment options. Pick the one that best fits your platform and scale needs.
 
+- **GitHub Pages frontend + Railway backend (recommended split deployment):**
+  - Static frontend source lives in [`docs/index.html`](docs/index.html) for GitHub Pages publishing.
+  - Frontend API calls are configured to use the Railway backend at `https://smarthome-energy-iq-production.up.railway.app/`.
+  - The `.nojekyll` file in `docs/` keeps asset handling simple for GitHub Pages.
+  - In GitHub, go to **Settings → Pages**, then set:
+    - **Source:** `Deploy from a branch`
+    - **Branch:** `main`
+    - **Folder:** `/docs`
+  - Published frontend URL: `https://rjmolinag0213r.github.io/SmartHome-Energy-IQ/`
+  - Ensure backend CORS allows the GitHub Pages origin above.
+
 - **Railway / Heroku (simple):**
   - Ensure `requirements.txt` and `Procfile` are present (already included).
   - Push the repository to GitHub, connect the repo in Railway/Heroku, and let the platform detect the startup command.
